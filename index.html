@@ -7,12 +7,12 @@
 <style>
 :root {
   --bg: #edf2f8; --surface: #fff; --ink: #13213c; --muted: #52627e; --line: #d3ddeb;
-  --lapis: #1d479f; --turq: #0a857f; --soft: #d3f1ee; --danger: #b02b26;
+  --lapis: #1d479f; --turq: #0a857f; --danger: #b02b26;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0d1424; --surface: #161f36; --ink: #e8eef9; --muted: #9dacc8; --line: #2b395c;
-    --lapis: #2b57bd; --turq: #3accc1; --soft: #11434a; --danger: #ff8d82;
+    --lapis: #2b57bd; --turq: #3accc1; --danger: #ff8d82;
   }
 }
 * { box-sizing: border-box; }
@@ -26,29 +26,27 @@ h1 { margin: 0; font-size: 1.7rem; }
 header p { margin: 4px 0 0; }
 section { margin-top: 16px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
 h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.hint { margin: 0 0 14px; color: var(--muted); font-size: .92rem; }
+h3 { margin: 0; font-size: 1rem; }
+a { color: inherit; }
+.hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
 button, .button, input { font: inherit; min-height: 48px; border-radius: 12px; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; padding: 6px 18px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
 .primary { background: var(--lapis); border-color: var(--lapis); color: #fff; font-weight: 700; }
 .wide { width: 100%; }
-.danger { color: var(--danger); }
-:focus-visible, .wide:focus-within { outline: 3px solid var(--turq); outline-offset: 2px; }
-#file { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.wide:has(input:disabled) { opacity: .5; }
-input[type=url], input[readonly] { width: 100%; padding: 9px 12px; direction: ltr; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--turq); outline-offset: 2px; }
+input { width: 100%; padding: 9px 12px; direction: ltr; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 input[readonly] { border-color: var(--turq); font-size: .9rem; }
-.progress { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere;
-  background: linear-gradient(to left, var(--soft) var(--p, 0%), transparent var(--p, 0%)); }
-.result { margin-top: 14px; }
-.result p { margin: 0 0 6px; font-weight: 700; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.error { margin-top: 14px; color: var(--danger); font-weight: 700; }
 ol { padding-inline-start: 22px; margin: 0 0 14px; }
 ul { list-style: none; margin: 0; padding: 0; }
-li.saved { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
-li.saved span { min-width: 0; overflow-wrap: anywhere; }
-li.saved small { display: block; color: var(--muted); }
+.listhead { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 8px; }
+li.file { padding: 12px 0; border-top: 1px solid var(--line); }
+.name { display: block; font-weight: 700; overflow-wrap: anywhere; text-align: right; }
+.meta { color: var(--muted); font-size: .875rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.error { color: var(--danger); font-weight: 700; }
+details { margin-top: 14px; }
+summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 8px; }
 #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90vw;
   padding: 8px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); }
 </style>
@@ -57,44 +55,49 @@ li.saved small { display: block; color: var(--muted); }
 <main>
   <header>
     <h1>لینک‌ساز</h1>
-    <p>فایل بده، لینک دانلود بگیر و بفرست</p>
+    <p>فایل بده، لینک دانلود مستقیم بگیر</p>
   </header>
 
   <noscript>
-    <section>
-      <p class="error">این صفحه اینجا کامل اجرا نشد. فایل را با Chrome باز کن، یا مستقیم در سایت <a href="https://gofile.io">gofile.io</a> آپلود کن.</p>
-    </section>
+    <section><p class="error">این صفحه کامل اجرا نشد. آن را با Chrome باز کن.</p></section>
   </noscript>
 
-  <!-- روش ۱: آپلود مستقیم در Gofile -->
+  <!-- فایل‌های کمتر از ۲ گیگابایت: بخش Releases گیت‌هاب -->
   <section>
-    <h2>آپلود سریع، بدون ثبت‌نام</h2>
-    <p class="hint">برای فایل تا ۵ گیگابایت. گیرنده صفحه‌ی دانلود را می‌بیند و دکمه‌ی دانلود را می‌زند. لینک موقت است.</p>
-    <label class="button primary wide">انتخاب فایل و آپلود
-      <input type="file" id="file">
-    </label>
-    <div id="uploading" hidden>
-      <div class="progress" id="progress">
-        <strong id="fileName" dir="auto"></strong>
-        <div id="status" role="status"></div>
-      </div>
-      <div class="actions"><button type="button" class="danger" id="cancel">لغو آپلود</button></div>
+    <h2>تا ۲ گیگابایت: گیت‌هاب</h2>
+    <p class="hint">رایگان، با لینک مستقیم که تا وقتی فایل را پاک نکنی می‌ماند.</p>
+    <ol>
+      <li>دکمه‌ی پایین را بزن (اگر خواست، وارد حساب گیت‌هاب شو).</li>
+      <li>در قسمت <bdi>Attach binaries</bdi> فایل را انتخاب کن و صبر کن آپلودش تمام شود.</li>
+      <li>دکمه‌ی سبز <bdi>Publish release</bdi> را بزن (دفعه‌های بعد <bdi>Update release</bdi>).</li>
+      <li>به همین صفحه برگرد و «کپی لینک» را بزن.</li>
+    </ol>
+    <a class="button primary wide" id="uploadLink" target="_blank" rel="noopener">آپلود فایل در گیت‌هاب</a>
+    <p class="hint" style="margin-top:12px">اسم فایل را انگلیسی بگذار. این فایل‌ها عمومی‌اند و هر کسی صفحه‌ی گیت‌هابت را ببیند، آن‌ها را هم می‌بیند. فقط فایلی را بگذار که اجازه‌ی پخشش را داری.</p>
+
+    <div class="listhead">
+      <h3>فایل‌های من</h3>
+      <button type="button" id="refresh">تازه کردن</button>
     </div>
-    <div id="uploadResult"></div>
-    <div id="failed" hidden>
-      <p class="error" id="failText" role="alert"></p>
-      <div class="actions">
-        <button type="button" class="primary" id="retry">تلاش دوباره</button>
-        <a class="button" href="https://gofile.io" target="_blank" rel="noopener">باز کردن سایت Gofile</a>
-        <a class="button" href="https://www.swisstransfer.com" target="_blank" rel="noopener">سایت جایگزین: SwissTransfer</a>
-      </div>
-    </div>
+    <p id="listStatus" role="status"></p>
+    <ul id="files"></ul>
+    <p><a id="releasesLink" target="_blank" rel="noopener">دیدن فایل‌ها در خود گیت‌هاب</a></p>
+
+    <details id="settings">
+      <summary>تنظیم مخزن گیت‌هاب</summary>
+      <form id="repoForm">
+        <p class="hint">به شکل <bdi>username/repository</bdi></p>
+        <input id="repo" aria-label="نام مخزن" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="username/repository">
+        <div class="actions"><button class="primary">ذخیره</button></div>
+        <p class="error" id="repoError" role="alert" hidden></p>
+      </form>
+    </details>
   </section>
 
-  <!-- روش ۲: لینک مستقیم گوگل درایو -->
+  <!-- فایل‌های بزرگ‌تر: گوگل درایو -->
   <section>
-    <h2>لینک مستقیم با گوگل درایو</h2>
-    <p class="hint">برای اینترنت ضعیف و فایل‌هایی که باید بمانند. تا وقتی فایل را پاک نکنی لینک می‌ماند. فضای رایگان حساب گوگل ۱۵ گیگابایت است.</p>
+    <h2>بزرگ‌تر از ۲ گیگابایت: گوگل درایو</h2>
+    <p class="hint">برای فایل تا ۵ گیگ و بیشتر. فضای رایگان حساب گوگل ۱۵ گیگابایت است.</p>
     <ol>
       <li>فایل را در برنامه‌ی Drive آپلود کن.</li>
       <li>در بخش Share، دسترسی را از Restricted به <bdi>Anyone with the link</bdi> تغییر بده و لینک را کپی کن.</li>
@@ -107,19 +110,12 @@ li.saved small { display: block; color: var(--muted); }
     <p class="error" id="driveError" role="alert" hidden></p>
     <div id="driveResult"></div>
   </section>
-
-  <section id="history" hidden>
-    <h2>لینک‌های قبلی</h2>
-    <ul id="historyList"></ul>
-    <div class="actions"><button type="button" class="danger" id="clearHistory">پاک کردن این فهرست</button></div>
-  </section>
 </main>
 <div id="toast" role="status" hidden></div>
 
 <script>
 'use strict';
-var UPLOAD_URL = 'https://upload.gofile.io/uploadfile';
-var HISTORY_KEY = 'linksaz-history';
+var REPO_KEY = 'linksaz-repo';
 function $(id) { return document.getElementById(id); }
 
 function make(tag, attributes, text) {
@@ -152,60 +148,18 @@ function copy(text) {
   else oldWay();
 }
 
-function copyButton(link) {
-  var button = make('button', { type: 'button', 'class': 'primary' }, 'کپی لینک');
-  button.addEventListener('click', function () { copy(link); });
-  return button;
-}
-
-function showResult(box, title, link) {
-  var wrap = make('div', { 'class': 'result' });
-  var field = make('input', { readonly: '', 'aria-label': 'لینک دانلود' });
-  field.value = link;
-  field.addEventListener('focus', function () { field.select(); });
+function linkButtons(link) {
   var actions = make('div', { 'class': 'actions' });
-  actions.appendChild(copyButton(link));
+  var copyButton = make('button', { type: 'button', 'class': 'primary' }, 'کپی لینک');
+  copyButton.addEventListener('click', function () { copy(link); });
+  actions.appendChild(copyButton);
   if (navigator.share) {
     var share = make('button', { type: 'button' }, 'فرستادن');
     share.addEventListener('click', function () { navigator.share({ url: link }).catch(function () {}); });
     actions.appendChild(share);
   }
-  wrap.append(make('p', {}, title), field, actions);
-  box.replaceChildren(wrap);
+  return actions;
 }
-
-/* ---------- لینک‌های قبلی (فقط در همین گوشی) ---------- */
-function readHistory() {
-  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch (e) { return []; }
-}
-function drawHistory(items) {
-  $('history').hidden = !items.length;
-  $('historyList').replaceChildren.apply($('historyList'), items.map(function (item) {
-    var row = make('li', { 'class': 'saved' });
-    var label = make('span', { dir: 'auto' }, item.name);
-    label.appendChild(make('small', {}, item.date));
-    row.append(label, copyButton(item.link));
-    return row;
-  }));
-}
-function remember(name, link) {
-  var items = readHistory().filter(function (item) { return item.link !== link; });
-  items.unshift({ name: name, link: link, date: new Date().toLocaleDateString('fa-IR') });
-  items = items.slice(0, 30);
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items)); } catch (e) {}
-  drawHistory(items);
-}
-$('clearHistory').addEventListener('click', function () {
-  if (!confirm('فهرست لینک‌ها پاک شود؟')) return;
-  try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-  drawHistory([]);
-});
-drawHistory(readHistory());
-
-/* ---------- روش ۱: آپلود ---------- */
-var request = null;
-var lastFile = null;
-var wakeLock = null;
 
 function number(n) { return n.toLocaleString('fa-IR', { maximumFractionDigits: 1 }); }
 function sizeText(bytes) {
@@ -214,97 +168,117 @@ function sizeText(bytes) {
   return number(bytes / 1024) + ' کیلوبایت';
 }
 
-function keepAwake(on) {
-  try {
-    if (on && navigator.wakeLock) {
-      navigator.wakeLock.request('screen').then(function (lock) {
-        if (request) wakeLock = lock; else lock.release();
-      }, function () {});
-    } else if (!on && wakeLock) {
-      wakeLock.release();
-      wakeLock = null;
-    }
-  } catch (e) {}
+/* ---------- گیت‌هاب ---------- */
+// نام مخزن از آدرس همین صفحه پیدا می‌شود
+function detectRepo() {
+  var host = location.hostname.toLowerCase();
+  if (!/\.github\.io$/.test(host)) return '';
+  var user = host.replace(/\.github\.io$/, '');
+  var first = location.pathname.split('/')[1] || '';
+  return user + '/' + (first && !/\.html?$/i.test(first) ? first : host);
 }
 
-function finish() {
-  request = null;
-  keepAwake(false);
-  $('uploading').hidden = true;
-  $('file').disabled = false;
+function cleanRepo(text) {
+  var value = text.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/(\.git)?\/*$/, '');
+  return /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(value) ? value : '';
 }
 
-function fail(message) {
-  finish();
-  $('failText').textContent = message;
-  $('failed').hidden = false;
+function savedRepo() {
+  try { return localStorage.getItem(REPO_KEY) || ''; } catch (e) { return ''; }
 }
 
-function upload(file) {
-  lastFile = file;
-  $('failed').hidden = true;
-  $('uploadResult').replaceChildren();
-  $('uploading').hidden = false;
-  $('file').disabled = true;
-  $('fileName').textContent = file.name;
-  $('status').textContent = 'در حال شروع… ' + sizeText(file.size);
-  $('progress').style.setProperty('--p', '0%');
+var repo = savedRepo() || detectRepo();
+var lastLoad = 0;
+var loading = 0;
 
-  var started = Date.now();
-  var xhr = new XMLHttpRequest();
-  request = xhr;
-  xhr.open('POST', UPLOAD_URL);
-  xhr.upload.addEventListener('progress', function (event) {
-    if (!event.lengthComputable) return;
-    var percent = Math.floor(event.loaded / event.total * 100);
-    var speed = event.loaded / Math.max(1, (Date.now() - started) / 1000);
-    var left = (event.total - event.loaded) / speed;
-    var message = number(percent) + '٪ از ' + sizeText(file.size);
-    if (percent >= 100) message = 'آپلود شد، منتظر لینک…';
-    else if (Date.now() - started > 3000) message += left < 60 ? '، کمتر از یک دقیقه مانده' : '، حدود ' + number(Math.ceil(left / 60)) + ' دقیقه مانده';
-    $('status').textContent = message;
-    $('progress').style.setProperty('--p', percent + '%');
-  });
-  xhr.addEventListener('load', function () {
-    var answer = null;
-    try { answer = JSON.parse(xhr.responseText); } catch (e) {}
-    var link = answer && answer.status === 'ok' && answer.data && answer.data.downloadPage;
-    if (xhr.status === 200 && typeof link === 'string' && link.indexOf('https://') === 0) {
-      finish();
-      showResult($('uploadResult'), 'لینک دانلود آماده است', link);
-      remember(file.name, link);
-    } else if (xhr.status === 429) {
-      fail('سرویس می‌گوید درخواست‌ها زیاد شده. کمی بعد دوباره امتحان کن.');
-    } else {
-      fail('سرویس فایل را قبول نکرد (کد ' + number(xhr.status) + '). از یکی از سایت‌های زیر استفاده کن.');
-    }
-  });
-  xhr.addEventListener('error', function () {
-    fail('آپلود کامل نشد. اینترنت را بررسی کن و دوباره امتحان کن. اگر همان اول خطا می‌دهد، سایت‌های زیر را امتحان کن.');
-  });
-  var data = new FormData();
-  data.append('file', file);
-  xhr.send(data);
-  keepAwake(true);
+// یادمان می‌ماند که نسخه‌ی «files» ساخته شده، تا دکمه صفحه‌ی ویرایش را باز کند
+function knowsRelease() {
+  try { return localStorage.getItem(REPO_KEY + ':' + repo) === 'yes'; } catch (e) { return false; }
 }
 
-$('file').addEventListener('change', function () {
-  var file = this.files[0];
-  this.value = '';
-  if (!file) return;
-  if (!file.size) { fail('این فایل خالی است.'); return; }
-  upload(file);
+function setLinks(hasFilesRelease) {
+  try { localStorage.setItem(REPO_KEY + ':' + repo, hasFilesRelease ? 'yes' : 'no'); } catch (e) {}
+  var base = 'https://github.com/' + repo + '/releases';
+  $('releasesLink').href = base;
+  $('uploadLink').href = base + (hasFilesRelease ? '/edit/files' : '/new?tag=files&title=files');
+}
+
+function showStatus(message, isError) {
+  $('listStatus').textContent = message;
+  $('listStatus').className = isError ? 'error' : 'meta';
+  $('listStatus').hidden = !message;
+}
+
+function fileRow(asset) {
+  var row = make('li', { 'class': 'file' });
+  row.appendChild(make('span', { 'class': 'name', dir: 'auto' }, asset.name));
+  row.appendChild(make('span', { 'class': 'meta' }, sizeText(asset.size) + '، ' + number(asset.download_count) + ' بار دانلود'));
+  row.appendChild(linkButtons(asset.browser_download_url));
+  return row;
+}
+
+function loadFiles() {
+  if (!repo) {
+    $('uploadLink').removeAttribute('href');
+    $('releasesLink').removeAttribute('href');
+    $('settings').open = true;
+    showStatus('اول نام مخزن گیت‌هاب را پایین همین بخش بنویس.', true);
+    return;
+  }
+  var ticket = ++loading;
+  lastLoad = Date.now();
+  showStatus('در حال خواندن فهرست…');
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 20000);
+  fetch('https://api.github.com/repos/' + repo + '/releases?per_page=100', { signal: controller.signal, cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw { status: response.status };
+      return response.json();
+    })
+    .then(function (releases) {
+      if (ticket !== loading) return;
+      var assets = [];
+      releases.forEach(function (release) {
+        release.assets.forEach(function (asset) { if (asset.state === 'uploaded') assets.push(asset); });
+      });
+      assets.sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
+      setLinks(releases.some(function (release) { return release.tag_name === 'files'; }));
+      $('files').replaceChildren.apply($('files'), assets.map(fileRow));
+      showStatus(assets.length ? '' : 'هنوز فایلی نیست. اگر تازه آپلود کردی، دکمه‌ی Publish release را زده‌ای؟ یک دقیقه بعد «تازه کردن» را بزن.');
+    })
+    .catch(function (error) {
+      if (ticket !== loading) return;
+      var status = error && error.status;
+      if (status === 404) showStatus('مخزن ' + repo + ' پیدا نشد. نام آن را پایین همین بخش درست کن.', true);
+      else if (status === 403 || status === 429) showStatus('گیت‌هاب موقتاً فهرست را نداد. چند دقیقه بعد دوباره امتحان کن یا فایل‌ها را در خود گیت‌هاب ببین.', true);
+      else showStatus('به گیت‌هاب وصل نشد. اینترنت را بررسی کن و «تازه کردن» را بزن.', true);
+    })
+    .then(function () { clearTimeout(timer); });
+}
+
+$('repo').value = repo;
+if (repo) setLinks(knowsRelease());
+$('repoForm').addEventListener('submit', function (event) {
+  event.preventDefault();
+  var value = cleanRepo($('repo').value);
+  $('repoError').hidden = !!value;
+  if (!value) { $('repoError').textContent = 'نام مخزن باید مثل username/repository باشد.'; return; }
+  repo = value;
+  $('repo').value = value;
+  try { localStorage.setItem(REPO_KEY, value); } catch (e) {}
+  $('files').replaceChildren();
+  $('settings').open = false;
+  setLinks(knowsRelease());
+  loadFiles();
 });
-$('retry').addEventListener('click', function () { if (lastFile && lastFile.size) upload(lastFile); });
-$('cancel').addEventListener('click', function () {
-  if (request) request.abort();
-  finish();
+$('refresh').addEventListener('click', loadFiles);
+// وقتی از گیت‌هاب برمی‌گردی، فهرست خودش تازه می‌شود
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && repo && Date.now() - lastLoad > 15000) loadFiles();
 });
-window.addEventListener('beforeunload', function (event) {
-  if (request) { event.preventDefault(); event.returnValue = ''; }
-});
+loadFiles();
 
-/* ---------- روش ۲: تبدیل لینک گوگل درایو ---------- */
+/* ---------- گوگل درایو ---------- */
 function directDriveLink(text) {
   var url;
   try { url = new URL(text.trim()); } catch (e) { return null; }
@@ -331,8 +305,11 @@ $('driveForm').addEventListener('submit', function (event) {
       : 'این لینک فایل گوگل درایو نیست. لینک را از بخش Share همان فایل کپی کن.';
     return;
   }
-  showResult($('driveResult'), 'لینک مستقیم آماده است', link);
-  remember('فایل گوگل درایو', link);
+  var field = make('input', { readonly: '', 'aria-label': 'لینک دانلود' });
+  field.value = link;
+  field.addEventListener('focus', function () { field.select(); });
+  var title = make('p', {}, 'لینک مستقیم آماده است');
+  $('driveResult').append(title, field, linkButtons(link));
 });
 </script>
 </body>
